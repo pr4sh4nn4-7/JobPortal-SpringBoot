@@ -1,0 +1,30 @@
+services:
+  database-pq:
+    image: "postgres:18"
+    ports:
+      - "5432:5432"
+    container_name: job-portal-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: jobportal
+      POSTGRES_PASSWORD: secret
+    volumes:
+      - job_portal_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  redis-cache:
+    image: "redis:trixie"
+    container_name: "job-portal-reis"
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_portal_data:/data
+
+volumes:
+  job_portal_data:
+  redis_portal_data:
