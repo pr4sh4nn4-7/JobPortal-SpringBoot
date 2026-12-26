@@ -1,0 +1,124 @@
+package com.prashanna.jobportal.user.service.impl;
+
+import java.time.LocalDateTime;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+
+import com.google.i18n.phonenumbers.PhoneNumberUtil;
+import com.prashanna.commonLib.domain.UserStatus;
+import com.prashanna.commonLib.dto.response.UserResponse;
+import com.prashanna.jobportal.user.exception.UserNotFoundException;
+import com.prashanna.jobportal.user.modal.User;
+import com.prashanna.jobportal.user.payload.UpdateUserRequest;
+import com.prashanna.jobportal.user.repository.UserRepo;
+import com.prashanna.jobportal.user.service.CustomUserPrincipal;
+import com.prashanna.jobportal.user.service.UserService;
+import com.prashanna.jobportal.user.service.mapper.UserMap;
+import com.prashanna.jobportal.user.utils.PhoneNumberValidation;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.stereotype.Service;
+
+import org.springframework.security.oauth2.jwt.Jwt;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class UserServiceImpl implements UserService {
+
+    private final UserRepo userRepo;
+    private final PhoneNumberValidation phoneNumberValidation;
+
+    @Override
+    public UserResponse Me(String id) {
+        return userRepo.findById(id)
+                .map(UserMap::userMapToUserResponse)
+                .orElseThrow(() -> new UsernameNotFoundException("user not found!!"));
+
+    }
+
+    @Override
+    public List<UserResponse> getAllUsers() {
+        List<UserResponse> users = userRepo.findAll().stream()
+                .map(UserMap::userMapToUserResponse)
+                .toList();
+
+        return users;
+    }
+
+    @Override
+    public UserResponse updateProfile(Jwt jwt, UpdateUserRequest req) {
+        String id = jwt.getClaim("uid");
+        User user = userRepo.findById(id).orElseThrow(() -> new UserNotFoundException("user not found"));
+        if (req.getFullName() != null && !req.getFullName().isBlank()) {
+            user.setFullname(req.getFullName());
+
+        }
+
+        if (req.getPhone() != null && !req.getPhone().isBlank()) {
+
+            if (!phoneNumberValidation.isValid(req.getPhone())) {
+                throw new IllegalArgumentException("Phone number is not valid!!");
+
+            }
+
+            String phone = phoneNumberValidation.format(req.getPhone());
+            user.setPhone(phone);
+        }
+
+        if (!req.getProfileURL().isBlank() || req.getProfileURL() != null) {
+            user.setProfileImage(req.getProfileURL());
+        }
+        User saveduser = userRepo.save(user);
+        return UserMap.userMapToUserResponse(saveduser);
+    }
+
+    @Override
+    public UserResponse activateUser(String id) {
+
+        User user = userRepo.findById(id).orElseThrow(() -> new UserNotFoundException("user not found"));
+        if (user.getDeletedAt() != null) {
+            user.setStatus(UserStatus.ACTIVE);
+        }
+        User savedUser = userRepo.save(user);
+        return UserMap.userMapToUserResponse(savedUser);
+    }
+
+    @Override
+    public void deleteMe(Jwt jwt) {
+        String id = jwt.getClaim("uid");
+        User user = userRepo.findById(id).orElse(null);
+        if (user == null) {
+            return;
+        }
+        user.setDeletedAt(LocalDateTime.now());
+        userRepo.save(user);
+        return;
+
+    }
+
+    @Override
+    public UserResponse getUserById(String id) {
+        User user = userRepo.findById(id).orElseThrow(() -> new UserNotFoundException("user not found"));
+        if (user.getRole().name().equals("ROLE_ADMIN")) {
+            return null;
+        }
+
+        return UserMap.userMapToUserResponse(user);
+
+    }
+
+    @Override
+    public CustomUserPrincipal getPrincipalById(String userId) {
+
+        User user = userRepo.findById(userId)
+                .orElseThrow(() -> new UsernameNotFoundException(
+                        "User not found."));
+
+        return CustomUserPrincipal.from(user);
+    }
+
+}

@@ -1,0 +1,41 @@
+package com.prashanna.jobportal.user.controller;
+
+import com.prashanna.commonLib.dto.response.UserResponse;
+import com.prashanna.jobportal.user.service.impl.UserServiceImpl;
+
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+@RestController
+@RequestMapping("/api/v1/users")
+@RequiredArgsConstructor
+@Slf4j
+public class UserController {
+
+    private final UserServiceImpl userServiceImpl;
+
+    @GetMapping("/me")
+    public UserResponse Me(@AuthenticationPrincipal Jwt jwt) {
+        String id = jwt.getClaim("uid");
+
+        UserResponse res = userServiceImpl.Me(id);
+        return res;
+
+    }
+
+    @GetMapping("/{uid}")
+    public UserResponse Me(@RequestParam("uid") String id) {
+
+        UserResponse res = userServiceImpl.getUserById(id);
+        return res;
+
+    }
+
+}
