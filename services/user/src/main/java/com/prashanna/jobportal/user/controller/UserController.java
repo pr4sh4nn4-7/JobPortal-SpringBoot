@@ -1,5 +1,7 @@
 package com.prashanna.jobportal.user.controller;
 
+import java.util.List;
+
 import com.prashanna.commonLib.dto.response.UserIdResponse;
 import com.prashanna.commonLib.dto.response.UserResponse;
 import com.prashanna.jobportal.user.payload.UpdateUserRequest;
@@ -48,6 +50,12 @@ public class UserController {
             @RequestBody UpdateUserRequest req) {
         UserResponse res = userServiceImpl.updateProfile(jwt, req);
         return ResponseEntity.ok().body(res);
+
+    }
+
+    @GetMapping("/users")
+    public ResponseEntity<List<UserIdResponse>> getAlluser() {
+        return ResponseEntity.ok().body(userServiceImpl.getAlluser());
 
     }
 

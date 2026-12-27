@@ -45,15 +45,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<UserResponse> getAllUsers() {
-        List<UserResponse> users = userRepo.findAll().stream()
-                .map(UserMap::userMapToUserResponse)
-                .toList();
-
-        return users;
-    }
-
-    @Override
     public UserResponse updateProfile(Jwt jwt, UpdateUserRequest req) {
         String id = jwt.getClaim("uid");
         User user = userRepo.findById(id).orElseThrow(() -> new UserNotFoundException("user not found"));
@@ -81,12 +72,17 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
     public UserResponse activateUser(String id) {
+        User user = userRepo.findById(id)
+                .orElseThrow(() -> new UserNotFoundException("user not found"));
 
-        User user = userRepo.findById(id).orElseThrow(() -> new UserNotFoundException("user not found"));
-        if (user.getDeletedAt() != null) {
+        if (user.getStatus() == UserStatus.SUSPENDED || user.getStatus() == UserStatus.DELETED) {
             user.setStatus(UserStatus.ACTIVE);
+            user.setSuspendedAt(null);
+            user.setDeletedAt(null);
         }
+
         User savedUser = userRepo.save(user);
         return UserMap.userMapToUserResponse(savedUser);
     }
@@ -128,8 +124,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void deleteUser(String id) {
-        int result = userRepo.deleteByUserIdAndUpdateDeletedAt(id, LocalDateTime.now(), UserStatus.DELETED,
-                UserStatus.ACTIVE);
+        int result = userRepo.deleteByUserIdAndUpdateDeletedAt(id, LocalDateTime.now(), UserStatus.DELETED);
         if (result != 1) {
             throw new UsernameNotFoundException("Invalid id ");
         }
@@ -149,9 +144,18 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<UserResponse> getAllUser() {
+    public List<UserResponse> getAllUserForAdmin() {
         return userRepo.findAll().stream()
                 .map(UserMap::userMapToUserResponse)
+                .toList();
+
+    }
+
+    @Override
+    public List<UserIdResponse> getAlluser() {
+        return userRepo.findAll()
+                .stream()
+                .map(UserMap::mapToUserIdResponse)
                 .toList();
 
     }

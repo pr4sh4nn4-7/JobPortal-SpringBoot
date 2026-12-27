@@ -11,7 +11,9 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import lombok.RequiredArgsConstructor;
 
@@ -23,13 +25,13 @@ public class AdminController {
 
     @GetMapping("/users")
     public List<UserResponse> getAllUser() {
-        return userServiceImpl.getAllUser();
+        return userServiceImpl.getAllUserForAdmin();
     }
 
     @DeleteMapping("/{id}/delete-user")
-    public ResponseEntity<Void> deleteUser(@PathVariable String id) {
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteUser(@PathVariable String id) {
         userServiceImpl.deleteUser(id);
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
 
     }
 
@@ -37,6 +39,13 @@ public class AdminController {
     public ResponseEntity<Void> suspendUser(@PathVariable String id) {
         userServiceImpl.suspendUser(id);
         return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+    }
+
+    @PostMapping("/{id}/activate")
+    public ResponseEntity<UserResponse> activateUser(@PathVariable String id) {
+
+        return ResponseEntity.ok(userServiceImpl.activateUser(id));
+
     }
 
 }

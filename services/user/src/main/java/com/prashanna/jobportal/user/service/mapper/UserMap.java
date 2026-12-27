@@ -3,6 +3,7 @@ package com.prashanna.jobportal.user.service.mapper;
 import java.util.List;
 
 import com.prashanna.commonLib.domain.UserRole;
+import com.prashanna.commonLib.dto.response.UserIdResponse;
 import com.prashanna.commonLib.dto.response.UserResponse;
 import com.prashanna.jobportal.user.modal.User;
 import com.prashanna.jobportal.user.payload.ClientRole;
@@ -23,6 +24,13 @@ public class UserMap {
         res.setUpdatedAt(user.getUpdatedAt());
         return res;
 
+    }
+
+    public static UserIdResponse mapToUserIdResponse(User user) {
+        return UserIdResponse.builder()
+                .fullName(user.getFullname())
+                .URL(user.getProfileImage())
+                .build();
     }
 
     public static UserRole mapToUserRole(ClientRole req) {

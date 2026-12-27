@@ -16,18 +16,18 @@ public interface UserService {
 
     UserResponse activateUser(String id);
 
-    List<UserResponse> getAllUsers();
-
     UserResponse updateProfile(Jwt jwt, UpdateUserRequest req);
 
     UserIdResponse getUserById(String id);
+
+    List<UserIdResponse> getAlluser();
 
     CustomUserPrincipal getPrincipalById(String userId);
 
     void deleteMe(Jwt jwt);
 
     // admin actiion
-    List<UserResponse> getAllUser();
+    List<UserResponse> getAllUserForAdmin();
 
     void suspendUser(String id);
 
