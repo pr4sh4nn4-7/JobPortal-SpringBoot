@@ -35,6 +35,6 @@ public interface UserRepo extends JpaRepository<User, String> {
             WHERE u.id = :id
 
                 """)
-    int suspendByuserId(String id, UserStatus status);
+    int suspendByuserId(@Param("id") String id, @Param("status") UserStatus status);
 
 }
