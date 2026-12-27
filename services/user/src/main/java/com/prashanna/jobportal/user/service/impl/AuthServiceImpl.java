@@ -109,17 +109,16 @@ public class AuthServiceImpl implements AuthService {
     }
 
     public AuthResponse refresh(String token) {
-        // throws if the token is missing, expired or revoked
         RefreshToken oldSession = refreshTokenImpl.validateRefreshToken(token);
         CustomUserPrincipal user = userServiceImpl.getPrincipalById(oldSession.userId());
 
-        // a suspended or deleted user must not get new tokens
         if (!user.isEnabled()) {
             redisService.revokeAllSessions(user.id());
             throw new BadCredentialsException("Refresh token is invalid or expired");
         }
 
         String newToken = refreshTokenUtils.generateRefreshToken();
+
         String oldHash = refreshTokenUtils.hashToken(token);
         String newHash = refreshTokenUtils.hashToken(newToken);
         RefreshToken newSession = new RefreshToken(user.id(), oldSession.sessionId(), Instant.now());

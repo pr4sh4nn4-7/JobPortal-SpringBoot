@@ -67,7 +67,6 @@ public class AuthController {
     public ResponseEntity<Void> logout(@CookieValue("refresh-token") String token) {
         authServiceImpl.logout(token);
 
-        // maxAge 0 tells the browser to delete the cookie
         ResponseCookie cookie = ResponseCookie.from("refresh-token", "")
                 .maxAge(0)
                 .httpOnly(true)

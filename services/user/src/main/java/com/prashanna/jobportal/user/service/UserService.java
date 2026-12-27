@@ -2,6 +2,7 @@ package com.prashanna.jobportal.user.service;
 
 import java.util.List;
 
+import com.prashanna.commonLib.dto.response.UserIdResponse;
 import com.prashanna.commonLib.dto.response.UserResponse;
 import com.prashanna.jobportal.user.payload.UpdateUserRequest;
 
@@ -19,13 +20,14 @@ public interface UserService {
 
     UserResponse updateProfile(Jwt jwt, UpdateUserRequest req);
 
-    UserResponse getUserById(String id);
+    UserIdResponse getUserById(String id);
 
     CustomUserPrincipal getPrincipalById(String userId);
 
     void deleteMe(Jwt jwt);
 
     // admin actiion
+    List<UserResponse> getAllUser();
 
     void suspendUser(String id);
 

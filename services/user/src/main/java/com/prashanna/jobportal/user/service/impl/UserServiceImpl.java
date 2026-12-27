@@ -7,6 +7,7 @@ import java.util.Map;
 
 import com.google.i18n.phonenumbers.PhoneNumberUtil;
 import com.prashanna.commonLib.domain.UserStatus;
+import com.prashanna.commonLib.dto.response.UserIdResponse;
 import com.prashanna.commonLib.dto.response.UserResponse;
 import com.prashanna.jobportal.user.exception.UserNotFoundException;
 import com.prashanna.jobportal.user.modal.User;
@@ -105,13 +106,12 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponse getUserById(String id) {
+    public UserIdResponse getUserById(String id) {
         User user = userRepo.findById(id).orElseThrow(() -> new UserNotFoundException("user not found"));
         if (user.getRole().name().equals("ROLE_ADMIN")) {
             return null;
         }
-
-        return UserMap.userMapToUserResponse(user);
+        return UserIdResponse.builder().URL(user.getProfileImage()).fullName(user.getFullname()).build();
 
     }
 
@@ -126,7 +126,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    @Transactional // needed because the repository runs an UPDATE query
+    @Transactional
     public void deleteUser(String id) {
         int result = userRepo.deleteByUserIdAndUpdateDeletedAt(id, LocalDateTime.now(), UserStatus.DELETED);
         if (result != 1) {
@@ -143,6 +143,15 @@ public class UserServiceImpl implements UserService {
             throw new UsernameNotFoundException("Invalid id ");
         }
         redisService.revokeAllSessions(id);
+
+    }
+
+    @Override
+    public List<UserResponse> getAllUser() {
+        return userRepo.findAll().stream()
+                .map(UserMap::userMapToUserResponse)
+                .toList();
+
     }
 
 }

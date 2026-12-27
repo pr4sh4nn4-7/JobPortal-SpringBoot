@@ -8,6 +8,7 @@ secrets/
 !.env.template
 *.zip
 
+
 *.pem
 *.key
 *.p12
