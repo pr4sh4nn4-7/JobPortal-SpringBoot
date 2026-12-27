@@ -23,18 +23,22 @@ public interface UserRepo extends JpaRepository<User, String> {
                 SET u.deletedAt = :now,
                     u.status = :status
                 WHERE u.id = :userId
-                  AND u.deletedAt IS NULL
+                  AND             u.status = :active
+
             """)
     int deleteByUserIdAndUpdateDeletedAt(@Param("userId") String userId, @Param("now") LocalDateTime now,
-            @Param("status") UserStatus status);
+            @Param("status") UserStatus delstatus, @Param("active") UserStatus active);
 
     @Modifying
     @Query("""
-                UPDATE User u
-                SET u.status= :status
-            WHERE u.id = :id
+                        UPDATE User u
+                        SET u.status= :status,
+                u.suspendedAt = :time
+                    WHERE u.id = :id &&
+            u.status = :active
 
-                """)
-    int suspendByuserId(@Param("id") String id, @Param("status") UserStatus status);
+                        """)
+    int suspendByuserId(@Param("id") String id, @Param("status") UserStatus status, @Param("time") LocalDateTime time,
+            @Param("active") UserStatus active);
 
 }

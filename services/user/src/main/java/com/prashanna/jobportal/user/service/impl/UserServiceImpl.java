@@ -128,7 +128,8 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void deleteUser(String id) {
-        int result = userRepo.deleteByUserIdAndUpdateDeletedAt(id, LocalDateTime.now(), UserStatus.DELETED);
+        int result = userRepo.deleteByUserIdAndUpdateDeletedAt(id, LocalDateTime.now(), UserStatus.DELETED,
+                UserStatus.ACTIVE);
         if (result != 1) {
             throw new UsernameNotFoundException("Invalid id ");
         }
@@ -138,9 +139,10 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void suspendUser(String id) {
-        int result = userRepo.suspendByuserId(id, UserStatus.SUSPENDED);
+
+        int result = userRepo.suspendByuserId(id, UserStatus.SUSPENDED, LocalDateTime.now(), UserStatus.ACTIVE);
         if (result != 1) {
-            throw new UsernameNotFoundException("Invalid id ");
+            throw new UsernameNotFoundException("Invalid id  or already suspended/deleted");
         }
         redisService.revokeAllSessions(id);
 
