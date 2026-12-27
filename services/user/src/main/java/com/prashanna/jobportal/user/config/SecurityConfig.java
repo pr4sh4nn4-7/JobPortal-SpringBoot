@@ -40,9 +40,9 @@ public class SecurityConfig {
         http.authorizeHttpRequests(req -> {
             req.requestMatchers("/api/v1/auth/*", "/.well-known/jwks.json")
                     .permitAll()
-                    .requestMatchers("/api/v1/admin/*").hasRole("ADMIN")
+                    .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                     .requestMatchers("/api/v1/seeker/*").hasRole("JOB_SEEKER");
-            req.requestMatchers(("/api/v1/users/*")).hasAnyRole("ADMIN", "JOB_SEEKER", "EMPLOYERS");
+            req.requestMatchers(("/api/v1/users/*")).hasAnyRole("ADMIN", "JOB_SEEKER", "EMPLOYER");
 
         })
                 .formLogin(req -> req.disable())
