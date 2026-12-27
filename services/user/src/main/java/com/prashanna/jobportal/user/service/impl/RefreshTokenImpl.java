@@ -29,6 +29,8 @@ public class RefreshTokenImpl implements RefreshTokenService {
         RefreshToken rt = new RefreshToken(userId, UUID.randomUUID().toString(), Instant.now());
         String hashedToken = refreshTokenUtils.hashToken(token);
         String key = PREFIX + hashedToken;
+        // add to the user's list first, so no token is ever missing from it
+        redisService.addUserSession(userId, hashedToken);
         redisService.setToRedis(key, rt);
         return token;
     }

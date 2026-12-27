@@ -1,11 +1,15 @@
 package com.prashanna.jobportal.user.controller;
 
 import com.prashanna.commonLib.dto.response.UserResponse;
+import com.prashanna.jobportal.user.payload.UpdateUserRequest;
 import com.prashanna.jobportal.user.service.impl.UserServiceImpl;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -31,10 +35,18 @@ public class UserController {
     }
 
     @GetMapping("/{uid}")
-    public UserResponse Me(@RequestParam("uid") String id) {
+    public UserResponse getById(@RequestParam("uid") String id) {
 
         UserResponse res = userServiceImpl.getUserById(id);
         return res;
+
+    }
+
+    @PostMapping("/update-profile")
+    public ResponseEntity<UserResponse> updateProfile(@AuthenticationPrincipal Jwt jwt,
+            @RequestBody UpdateUserRequest req) {
+        UserResponse res = userServiceImpl.updateProfile(jwt, req);
+        return ResponseEntity.ok().body(res);
 
     }
 

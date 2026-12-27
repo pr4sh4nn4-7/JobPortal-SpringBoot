@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 
 import com.prashanna.jobportal.user.payload.RefreshToken;
+import com.prashanna.jobportal.user.service.impl.RefreshTokenImpl;
 
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -21,6 +22,7 @@ public class RedisService {
     private final StringRedisTemplate redisTemplate;
     private final JsonMapper mapper;
     public final static Duration REFRESH_TTL = Duration.ofDays(7);
+    private static final String USER_SESSIONS_PREFIX = "user-sessions:";
 
     public void setToRedis(String key, Object value) {
 
@@ -30,6 +32,24 @@ public class RedisService {
             throw new IllegalStateException("Jackson mapper failed to map");
         }
 
+    }
+
+    public void addUserSession(String userId, String tokenHash) {
+        String userKey = USER_SESSIONS_PREFIX + userId;
+        redisTemplate.opsForSet().add(userKey, tokenHash);
+        redisTemplate.expire(userKey, REFRESH_TTL);
+    }
+
+    public void revokeSession(String userId, String tokenHash) {
+        redisTemplate.delete(RefreshTokenImpl.PREFIX + tokenHash);
+        redisTemplate.opsForSet().remove(USER_SESSIONS_PREFIX + userId, tokenHash);
+    }
+
+    public void revokeAllSessions(String userId) {
+        DefaultRedisScript<Long> script = new DefaultRedisScript<>();
+        script.setLocation(new ClassPathResource("redis/revoke-all-sessions.lua"));
+        script.setResultType(Long.class);
+        redisTemplate.execute(script, List.of(USER_SESSIONS_PREFIX + userId), RefreshTokenImpl.PREFIX);
     }
 
     public Optional<RefreshToken> getFromRedis(String key) {
@@ -60,8 +80,9 @@ public class RedisService {
     }
 
     public Long rotateRefreshToken(
-            String oldKey,
-            String newKey,
+            String userId,
+            String oldHash,
+            String newHash,
             String newValue,
             Duration ttl) {
 
@@ -74,9 +95,14 @@ public class RedisService {
 
         return redisTemplate.execute(
                 script,
-                List.of(oldKey, newKey),
+                List.of(
+                        RefreshTokenImpl.PREFIX + oldHash,
+                        RefreshTokenImpl.PREFIX + newHash,
+                        USER_SESSIONS_PREFIX + userId),
                 newValue,
-                String.valueOf(ttl.toSeconds()));
+                String.valueOf(ttl.toSeconds()),
+                oldHash,
+                newHash);
     }
 
     public RefreshToken convertToObject(String json) {

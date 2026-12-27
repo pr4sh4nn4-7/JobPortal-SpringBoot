@@ -12,4 +12,8 @@ end
 
 redis.call("DEL", KEYS[1])
 
+redis.call("SREM", KEYS[3], ARGV[3])
+redis.call("SADD", KEYS[3], ARGV[4])
+redis.call("EXPIRE", KEYS[3], ARGV[2])
+
 return 1

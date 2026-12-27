@@ -13,6 +13,7 @@ import com.prashanna.jobportal.user.modal.User;
 import com.prashanna.jobportal.user.payload.UpdateUserRequest;
 import com.prashanna.jobportal.user.repository.UserRepo;
 import com.prashanna.jobportal.user.service.CustomUserPrincipal;
+import com.prashanna.jobportal.user.service.RedisService;
 import com.prashanna.jobportal.user.service.UserService;
 import com.prashanna.jobportal.user.service.mapper.UserMap;
 import com.prashanna.jobportal.user.utils.PhoneNumberValidation;
@@ -20,6 +21,7 @@ import com.prashanna.jobportal.user.utils.PhoneNumberValidation;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import org.springframework.security.oauth2.jwt.Jwt;
 
@@ -31,6 +33,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepo userRepo;
     private final PhoneNumberValidation phoneNumberValidation;
+    private final RedisService redisService;
 
     @Override
     public UserResponse Me(String id) {
@@ -95,8 +98,9 @@ public class UserServiceImpl implements UserService {
             return;
         }
         user.setDeletedAt(LocalDateTime.now());
+        user.setStatus(UserStatus.DELETED);
         userRepo.save(user);
-        return;
+        redisService.revokeAllSessions(id);
 
     }
 
@@ -119,6 +123,26 @@ public class UserServiceImpl implements UserService {
                         "User not found."));
 
         return CustomUserPrincipal.from(user);
+    }
+
+    @Override
+    @Transactional // needed because the repository runs an UPDATE query
+    public void deleteUser(String id) {
+        int result = userRepo.deleteByUserIdAndUpdateDeletedAt(id, LocalDateTime.now(), UserStatus.DELETED);
+        if (result != 1) {
+            throw new UsernameNotFoundException("Invalid id ");
+        }
+        redisService.revokeAllSessions(id);
+    }
+
+    @Override
+    @Transactional
+    public void suspendUser(String id) {
+        int result = userRepo.suspendByuserId(id, UserStatus.SUSPENDED);
+        if (result != 1) {
+            throw new UsernameNotFoundException("Invalid id ");
+        }
+        redisService.revokeAllSessions(id);
     }
 
 }

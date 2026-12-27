@@ -63,6 +63,19 @@ public class AuthController {
 
     }
 
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@CookieValue("refresh-token") String token) {
+        authServiceImpl.logout(token);
+
+        // maxAge 0 tells the browser to delete the cookie
+        ResponseCookie cookie = ResponseCookie.from("refresh-token", "")
+                .maxAge(0)
+                .httpOnly(true)
+                .path("/api/v1/auth")
+                .build();
+        return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookie.toString()).build();
+    }
+
     private ResponseCookie setResponseCookie(String token) {
         if (token == null) {
             throw new BadCredentialsException("No token is present or invalid token");

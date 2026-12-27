@@ -1,6 +1,7 @@
 secrets/
 **/secrets/
 
+*.md
 .env
 .env.*
 !.env.example

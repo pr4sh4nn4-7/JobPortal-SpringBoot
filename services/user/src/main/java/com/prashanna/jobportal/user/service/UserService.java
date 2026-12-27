@@ -26,12 +26,9 @@ public interface UserService {
     void deleteMe(Jwt jwt);
 
     // admin actiion
-    /*
-     * UserResponse suspendUser(String id);
-     * 
-     * UserResponse activateUser(String id);
-     * 
-     * UserResponse deleteUser(String id);
-     */
+
+    void suspendUser(String id);
+
+    void deleteUser(String id);
 
 }

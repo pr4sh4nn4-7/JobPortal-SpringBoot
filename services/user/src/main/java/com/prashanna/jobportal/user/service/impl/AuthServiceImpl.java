@@ -1,10 +1,7 @@
 package com.prashanna.jobportal.user.service.impl;
 
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
-import java.util.UUID;
-
 import com.prashanna.jobportal.user.service.jwt.*;
 
 import com.prashanna.commonLib.domain.UserRole;
@@ -112,30 +109,35 @@ public class AuthServiceImpl implements AuthService {
     }
 
     public AuthResponse refresh(String token) {
-        RefreshToken rtoken = refreshTokenImpl.validateRefreshToken(token);
-        String hashedtoken = refreshTokenUtils.hashToken(token);
-        String oldkey = RefreshTokenImpl.PREFIX + hashedtoken;
-        if (rtoken == null) {
+        // throws if the token is missing, expired or revoked
+        RefreshToken oldSession = refreshTokenImpl.validateRefreshToken(token);
+        CustomUserPrincipal user = userServiceImpl.getPrincipalById(oldSession.userId());
 
+        // a suspended or deleted user must not get new tokens
+        if (!user.isEnabled()) {
+            redisService.revokeAllSessions(user.id());
             throw new BadCredentialsException("Refresh token is invalid or expired");
-
         }
-        CustomUserPrincipal user = userServiceImpl.getPrincipalById(rtoken.userId());
 
-        String accessToken = jwtService.generateJwt(user);
-        String reftoken = refreshTokenUtils.generateRefreshToken();
-        RefreshToken newvalue = new RefreshToken(user.id(), UUID.randomUUID().toString(), Instant.now());
-        String newkey = RefreshTokenImpl.PREFIX + refreshTokenUtils.hashToken(token);
-        Long result = redisService.rotateRefreshToken(oldkey, newkey, mapper.writeValueAsString(newvalue),
-                Duration.ofDays(7));
+        String newToken = refreshTokenUtils.generateRefreshToken();
+        String oldHash = refreshTokenUtils.hashToken(token);
+        String newHash = refreshTokenUtils.hashToken(newToken);
+        RefreshToken newSession = new RefreshToken(user.id(), oldSession.sessionId(), Instant.now());
+
+        Long result = redisService.rotateRefreshToken(user.id(), oldHash, newHash,
+                mapper.writeValueAsString(newSession), RedisService.REFRESH_TTL);
 
         if (result == null || result != 1L) {
-
             throw new BadCredentialsException("Refresh token is invalid or expired");
-
         }
 
-        return new AuthResponse(accessToken, reftoken, null, null);
+        String accessToken = jwtService.generateJwt(user);
+        return new AuthResponse(accessToken, newToken, null, null);
+    }
+
+    public void logout(String token) {
+        RefreshToken session = refreshTokenImpl.validateRefreshToken(token);
+        redisService.revokeSession(session.userId(), refreshTokenUtils.hashToken(token));
     }
 
 }

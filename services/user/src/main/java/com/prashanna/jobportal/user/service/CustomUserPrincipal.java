@@ -3,6 +3,7 @@ package com.prashanna.jobportal.user.service;
 import java.util.Collection;
 import java.util.List;
 
+import com.prashanna.commonLib.domain.UserStatus;
 import com.prashanna.jobportal.user.modal.User;
 
 import org.springframework.security.core.GrantedAuthority;
@@ -14,7 +15,7 @@ public record CustomUserPrincipal(
 
     public static CustomUserPrincipal from(User user) {
         return new CustomUserPrincipal(user.getId(), user.getEmail(), user.getPassword(),
-                user.getRole().name(), user.getDeletedAt() == null);
+                user.getRole().name(), user.getStatus() == UserStatus.ACTIVE);
     }
 
     @Override
