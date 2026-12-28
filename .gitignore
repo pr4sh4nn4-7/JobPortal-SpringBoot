@@ -4,6 +4,5 @@ secrets/
 target/
 docker
 *.zip
-Dockerfile
 *.md
 .settings

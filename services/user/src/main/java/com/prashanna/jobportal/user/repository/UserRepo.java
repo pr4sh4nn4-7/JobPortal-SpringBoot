@@ -33,7 +33,7 @@ public interface UserRepo extends JpaRepository<User, String> {
                         UPDATE User u
                         SET u.status= :status,
                 u.suspendedAt = :time
-                    WHERE u.id = :id &&
+                    WHERE u.id = :id AND
             u.status = :active
 
                         """)

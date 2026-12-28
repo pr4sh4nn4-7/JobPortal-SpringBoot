@@ -21,6 +21,9 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
+
+  profiles:
+    default: dev
 server:
   port: "8081"
 

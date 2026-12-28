@@ -19,7 +19,7 @@ services:
     build:
       context: . # project root, so common-libraries is visible
       dockerfile: services/user/Dockerfile
-    image: jobportal/user:local
+    image: jobportal-user:local
     ports:
       - "127.0.0.1:${USER_PORT:-8081}:8081" # only reachable from this machine
     environment:
@@ -63,7 +63,7 @@ services:
 
   postgres:
     <<: *defaults
-    image: postgres:18-alpine
+    image: postgres:18
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: jobportal
