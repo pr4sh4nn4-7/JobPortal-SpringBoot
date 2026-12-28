@@ -1,0 +1,47 @@
+# spring.application.name=user
+# server.port=8081
+# spring.datasource.url=${DB_URL:jdbc:postgresql://localhost:5432/jobportal}
+# spring.datasource.username=${DB_USERNAME:postgres}
+# spring.datasource.password=${DB_PASSWORD:secret}
+# spring.jpa.hibernate.ddl-auto=update
+
+spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      connect-timeout: 2s
+      timeout: 2s
+  datasource:
+    username: ${DB_USERNAME:postgres}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/jobportal}
+    password: ${DB_PASSWORD:secret}
+  application:
+    name: user
+  jpa:
+    hibernate:
+      ddl-auto: update
+server:
+  port: "8081"
+
+jwt:
+  privateKey: file:../../secrets/private.pem
+  publicKey: file:../../secrets/public.pem
+  issuer: ${JWT_ISSUER:user}
+  expiration: 15m
+
+# logging.level.org.springframework.security=DEBUG
+logging:
+  level:
+    org:
+      springframework:
+        data:
+          redis: DEBUG
+          security: DEBUG
+    io.lettuce.core: TRACE
+    io.netty.resolver: DEBUG
+app:
+  admin:
+    seed: ${ADMIN_SEED:false}
+    email: ${ADMIN_EMAIL:admin@jobportal.com}
+    password: ${ADMIN_PASSWORD:Admin123@gmail.com}

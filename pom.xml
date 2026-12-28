@@ -39,7 +39,6 @@
       Left unset, they follow the Boot version above.
     -->
   </properties>
-
   <!-- Modules declare these dependencies WITHOUT a <version>. -->
   <dependencyManagement>
     <dependencies>
@@ -47,7 +46,6 @@
         <groupId>com.Prashanna</groupId>
         <artifactId>common-libraries</artifactId>
         <version>${project.version}</version>
-
       </dependency>
 
       <dependency>

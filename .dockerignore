@@ -1,0 +1,15 @@
+# Never send these to the Docker build.
+.git
+**/target
+**/.env
+secrets
+**/*.pem
+**/*.key
+**/*.zip
+**/.settings
+**/.classpath
+**/.project
+**/.factorypath
+**/.idea
+**/.vscode
+**/*.log

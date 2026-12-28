@@ -1,0 +1,144 @@
+# Runs the user service with PostgreSQL and Redis.
+# First:  ./docker/generate-secrets.sh && cp .env.example .env
+# Then:   docker compose up -d --build
+
+name: jobportal
+
+# Settings shared by all services (a YAML "anchor", reused with <<: *defaults)
+x-defaults: &defaults
+  restart: unless-stopped
+  security_opt:
+    - no-new-privileges:true # processes cannot gain more rights later
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" } # logs cannot fill the disk
+
+services:
+  user:
+    <<: *defaults
+    build:
+      context: . # project root, so common-libraries is visible
+      dockerfile: services/user/Dockerfile
+    image: jobportal/user:local
+    ports:
+      - "127.0.0.1:${USER_PORT:-8081}:8081" # only reachable from this machine
+    environment:
+      # SPRING_* variables override every application.properties / yml / yaml file
+      SPRING_CONFIG_IMPORT: "configtree:/run/secrets/" # each secret file becomes a property
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/jobportal
+      SPRING_DATASOURCE_USERNAME: jobportal_app
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
+      JWT_PRIVATEKEY: file:/run/secrets/jwt_private_key
+      JWT_PUBLICKEY: file:/run/secrets/jwt_public_key
+      JWT_ISSUER: user
+      ADMIN_SEED: ${ADMIN_SEED:-false}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@jobportal.com}
+      # Creates tables for now. Later use Flyway and change this to "validate".
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      # Your yaml turns on DEBUG/TRACE, which can print session data into logs
+      LOGGING_LEVEL_IO_LETTUCE_CORE: INFO
+      LOGGING_LEVEL_IO_NETTY_RESOLVER: INFO
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY: INFO
+      LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_DATA_REDIS: INFO
+      SERVER_SHUTDOWN: graceful
+    secrets:
+      - DB_PASSWORD
+      - ADMIN_PASSWORD
+      - source: REDIS_PASSWORD
+        target: spring.data.redis.password
+      - jwt_private_key
+      - jwt_public_key
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    networks: [frontend, backend]
+    read_only: true # the container filesystem cannot be modified
+    tmpfs: ["/tmp"] # except this temporary folder (Tomcat needs it)
+    cap_drop: [ALL] # remove all Linux special powers
+    mem_limit: 768m
+    cpus: 1.0
+    pids_limit: 300
+    stop_grace_period: 35s
+
+  postgres:
+    <<: *defaults
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: jobportal
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+      - DB_PASSWORD
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./docker/postgres-init.sh:/docker-entrypoint-initdb.d/10-app-user.sh:ro
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "pg_isready",
+          "-h",
+          "127.0.0.1",
+          "-U",
+          "jobportal_app",
+          "-d",
+          "jobportal",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks: [backend] # no "ports": not reachable from outside
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    mem_limit: 512m
+
+  redis:
+    <<: *defaults
+    image: redis:8-alpine
+    user: "999:1000" # the redis user inside this image
+    # The password goes into a temporary config file, so it is not visible in "ps"
+    command:
+      - sh
+      - -c
+      - >-
+        umask 077 &&
+        printf 'requirepass %s\n' "$$(cat /run/secrets/REDIS_PASSWORD)" > /tmp/redis.conf &&
+        exec redis-server /tmp/redis.conf --appendonly yes --dir /data
+    secrets:
+      - REDIS_PASSWORD
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          'REDISCLI_AUTH="$$(cat /run/secrets/REDIS_PASSWORD)" redis-cli ping | grep -q PONG',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [backend]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    mem_limit: 256m
+
+networks:
+  frontend:
+  backend:
+    internal: true # no internet access in or out
+
+volumes:
+  postgres_data:
+  redis_data:
+
+secrets:
+  postgres_password: { file: ./secrets/docker/postgres_password }
+  DB_PASSWORD: { file: ./secrets/docker/DB_PASSWORD }
+  REDIS_PASSWORD: { file: ./secrets/docker/REDIS_PASSWORD }
+  ADMIN_PASSWORD: { file: ./secrets/docker/ADMIN_PASSWORD }
+  jwt_private_key: { file: ./secrets/docker/jwt_private_key }
+  jwt_public_key: { file: ./secrets/docker/jwt_public_key }

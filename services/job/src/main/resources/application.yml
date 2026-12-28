@@ -1,0 +1,21 @@
+server:
+  port: 8082
+
+spring:
+  application:
+  name: job
+
+  datasource:
+    url: jdbc:postgresql://127.0.0.1:5432/jobportal
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:secret}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.PostgreSQLDialect

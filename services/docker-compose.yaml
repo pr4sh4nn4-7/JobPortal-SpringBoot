@@ -1,9 +1,10 @@
 services:
   database-pq:
-    image: "postgres:18"
+    image: postgres:18
+    container_name: job-portal-db
+    restart: unless-stopped
     ports:
       - "5432:5432"
-    container_name: job-portal-db
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: jobportal
@@ -11,19 +12,46 @@ services:
     volumes:
       - job_portal_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME} -d ${DB_NAME}"]
+      test: ["CMD-SHELL", "pg_isready -U postgres -d jobportal"]
       interval: 10s
       timeout: 5s
       retries: 5
-      start_period: 10s
+      start_period: 15s
 
   redis-cache:
-    image: "redis:trixie"
-    container_name: "job-portal-reis"
+    image: redis:trixie
+    container_name: job-portal-redis
+    restart: unless-stopped
     ports:
       - "6379:6379"
     volumes:
       - redis_portal_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  userservice:
+    image: jobportal-user:local
+    container_name: job-portal-user
+    restart: unless-stopped
+    ports:
+      - "8081:8081"
+    depends_on:
+      database-pq:
+        condition: service_healthy
+      redis-cache:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      DB_HOST: database-pq
+      DB_PORT: 5432
+      DB_NAME: jobportal
+      DB_USERNAME: postgres
+      DB_PASSWORD: secret
+      REDIS_HOST: redis-cache
+      REDIS_PORT: 6379
 
 volumes:
   job_portal_data:

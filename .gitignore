@@ -1,0 +1,9 @@
+# Secrets must never reach Git
+secrets/
+.env
+target/
+docker
+*.zip
+Dockerfile
+*.md
+.settings

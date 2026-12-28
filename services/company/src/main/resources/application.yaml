@@ -1,0 +1,11 @@
+# spring.application.name=company
+spring:
+  application:
+    name: company
+
+server:
+  port: 8082
+
+  jwt:
+    security:
+      verify-url: http://localhost:8081/.well-known/jwks.json
