@@ -6,3 +6,5 @@ docker
 *.zip
 *.md
 .settings
+.postman
+/**/postman/**

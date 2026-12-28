@@ -1,30 +1,24 @@
-# Runs the user service with PostgreSQL and Redis.
-# First:  ./docker/generate-secrets.sh && cp .env.example .env
-# Then:   docker compose up -d --build
-
 name: jobportal
 
-# Settings shared by all services (a YAML "anchor", reused with <<: *defaults)
 x-defaults: &defaults
   restart: unless-stopped
   security_opt:
-    - no-new-privileges:true # processes cannot gain more rights later
+    - no-new-privileges:true
   logging:
     driver: json-file
-    options: { max-size: "10m", max-file: "3" } # logs cannot fill the disk
+    options: { max-size: "10m", max-file: "3" }
 
 services:
   user:
     <<: *defaults
     build:
-      context: . # project root, so common-libraries is visible
+      context: .
       dockerfile: services/user/Dockerfile
     image: jobportal-user:local
     ports:
-      - "127.0.0.1:${USER_PORT:-8081}:8081" # only reachable from this machine
+      - "127.0.0.1:${USER_PORT:-8081}:8081"
     environment:
-      # SPRING_* variables override every application.properties / yml / yaml file
-      SPRING_CONFIG_IMPORT: "configtree:/run/secrets/" # each secret file becomes a property
+      SPRING_CONFIG_IMPORT: "configtree:/run/secrets/"
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/jobportal
       SPRING_DATASOURCE_USERNAME: jobportal_app
       SPRING_DATA_REDIS_HOST: redis
@@ -34,9 +28,9 @@ services:
       JWT_ISSUER: user
       ADMIN_SEED: ${ADMIN_SEED:-false}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@jobportal.com}
-      # Creates tables for now. Later use Flyway and change this to "validate".
+
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      # Your yaml turns on DEBUG/TRACE, which can print session data into logs
+
       LOGGING_LEVEL_IO_LETTUCE_CORE: INFO
       LOGGING_LEVEL_IO_NETTY_RESOLVER: INFO
       LOGGING_LEVEL_ORG_SPRINGFRAMEWORK_SECURITY: INFO
@@ -53,9 +47,9 @@ services:
       postgres: { condition: service_healthy }
       redis: { condition: service_healthy }
     networks: [frontend, backend]
-    read_only: true # the container filesystem cannot be modified
-    tmpfs: ["/tmp"] # except this temporary folder (Tomcat needs it)
-    cap_drop: [ALL] # remove all Linux special powers
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
     mem_limit: 768m
     cpus: 1.0
     pids_limit: 300
@@ -90,7 +84,7 @@ services:
       timeout: 5s
       retries: 10
       start_period: 20s
-    networks: [backend] # no "ports": not reachable from outside
+    networks: [backend]
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
     mem_limit: 512m
@@ -98,8 +92,8 @@ services:
   redis:
     <<: *defaults
     image: redis:8-alpine
-    user: "999:1000" # the redis user inside this image
-    # The password goes into a temporary config file, so it is not visible in "ps"
+    user: "999:1000"
+
     command:
       - sh
       - -c
@@ -129,7 +123,7 @@ services:
 networks:
   frontend:
   backend:
-    internal: true # no internet access in or out
+    internal: true
 
 volumes:
   postgres_data:
