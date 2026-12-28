@@ -3,9 +3,21 @@ spring:
   application:
     name: company
 
+  profiles:
+    active: ${SPRING_PROFILE:dev}
+
 server:
   port: 8082
 
-  jwt:
-    security:
-      verify-url: http://localhost:8081/.well-known/jwks.json
+jwt:
+  secret:
+    verify-url: ${JWT_URL:http://localhost:8081/.well-known/jwks.json}
+    issuer: ${JWT_ISSUER:user}
+
+logging:
+  level:
+    org:
+      springframework:
+        security: DEBUG
+    io.lettuce.core: TRACE
+    io.netty.resolver: DEBUG

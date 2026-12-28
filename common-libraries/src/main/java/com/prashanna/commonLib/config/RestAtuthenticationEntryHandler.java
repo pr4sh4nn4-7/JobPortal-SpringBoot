@@ -24,13 +24,13 @@ public class RestAtuthenticationEntryHandler implements AuthenticationEntryPoint
     public void commence(HttpServletRequest request, HttpServletResponse response,
             AuthenticationException authException) throws IOException, ServletException {
 
-        response.setStatus(HttpStatus.FORBIDDEN.value());
+        response.setStatus(HttpStatus.UNAUTHORIZED.value());
         response.setContentType(MediaType.APPLICATION_JSONL_VALUE);
 
         ErrorResponse err = new ErrorResponse();
-        err.setStatus(HttpStatus.FORBIDDEN.value());
-        err.setError(" 403 FORBIDDEN");
-        err.setMessage("You are not allowed to access this resources.");
+        err.setStatus(HttpStatus.UNAUTHORIZED.value());
+        err.setError(" 401 UNAUTHORIZED");
+        err.setMessage("Authorization required .....");
         err.setFieldError(null);
         err.setPath(request.getRequestURI());
 
