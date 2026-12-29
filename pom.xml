@@ -64,6 +64,12 @@
         <version>${project.version}</version>
       </dependency>
 
+      <dependency>
+        <groupId>${project.groupId}</groupId>
+        <artifactId>service-company</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+
       <!-- PostgreSQL driver: version = ${postgresql.version} from the Boot BOM -->
       <dependency>
         <groupId>org.postgresql</groupId>

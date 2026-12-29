@@ -1,0 +1,76 @@
+package com.prashanna.service_company.entity;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import javax.print.DocFlavor.STRING;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+import com.prashanna.service_company.dto.CompanyType;
+import com.prashanna.service_company.dto.IndustryType;
+
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+@Entity
+public class Company {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private String id;
+
+    @Column(nullable = false)
+    private String name;
+
+    @Column(nullable = false, unique = true)
+    private String slug;
+
+    private String tagline;
+
+    private String description;
+
+    private String logoUrl;
+
+    private String coverImageUrl;
+
+    @Column(nullable = false)
+    private String website;
+    @Column(nullable = false)
+    private LocalDate foundedYear;
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private CompanySize CompanySize;
+
+    @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
+    private CompanyType companyType;
+
+    @Enumerated(EnumType.STRING)
+    private IndustryType industryType;
+
+    private CompanyStatus CompanyStatus;
+
+    @Column(unique = true, nullable = false)
+    private String registrationNumber;
+
+    private String ownerId;
+
+    @ElementCollection
+    private List<SocialLink> socialLinks = new ArrayList<>();
+
+    private Boolean active = true;
+    @CreationTimestamp
+    private LocalDateTime createdAt;
+    @UpdateTimestamp
+    private LocalDateTime updatedAt;
+}

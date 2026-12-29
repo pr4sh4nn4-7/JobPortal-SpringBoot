@@ -1,0 +1,130 @@
+package com.prashanna.service_company.dto;
+
+public enum IndustryType {
+
+    // Technology & IT
+    INFORMATION_TECHNOLOGY,
+    SOFTWARE_DEVELOPMENT,
+    IT_SERVICES,
+    CYBERSECURITY,
+    ARTIFICIAL_INTELLIGENCE,
+    CLOUD_COMPUTING,
+    TELECOMMUNICATIONS,
+    DATA_ANALYTICS,
+    INTERNET,
+    BLOCKCHAIN,
+
+    // Finance & Banking
+    BANKING,
+    FINANCIAL_SERVICES,
+    INSURANCE,
+    INVESTMENT_MANAGEMENT,
+    ACCOUNTING,
+    FINTECH,
+
+    // Healthcare & Medical
+    HEALTHCARE,
+    HOSPITALS,
+    PHARMACEUTICALS,
+    MEDICAL_DEVICES,
+    BIOTECHNOLOGY,
+    MEDICAL_RESEARCH,
+    MENTAL_HEALTH,
+
+    // Education
+    EDUCATION,
+    HIGHER_EDUCATION,
+    E_LEARNING,
+    EDUCATIONAL_SERVICES,
+    RESEARCH,
+
+    // Manufacturing & Industrial
+    MANUFACTURING,
+    AUTOMOTIVE,
+    AEROSPACE,
+    ELECTRONICS,
+    CHEMICALS,
+    FOOD_AND_BEVERAGE,
+    TEXTILES,
+    INDUSTRIAL_ENGINEERING,
+
+    // Construction & Real Estate
+    CONSTRUCTION,
+    REAL_ESTATE,
+    ARCHITECTURE,
+    CIVIL_ENGINEERING,
+    PROPERTY_MANAGEMENT,
+
+    // Retail & Commerce
+    RETAIL,
+    E_COMMERCE,
+    WHOLESALE,
+    CONSUMER_GOODS,
+    FASHION,
+    LUXURY_GOODS,
+
+    // Media & Entertainment
+    MEDIA,
+    ENTERTAINMENT,
+    ADVERTISING,
+    MARKETING,
+    PUBLIC_RELATIONS,
+    DIGITAL_MEDIA,
+    GAMING,
+    FILM_AND_TELEVISION,
+    MUSIC,
+
+    // Transportation & Logistics
+    TRANSPORTATION,
+    LOGISTICS,
+    SUPPLY_CHAIN,
+    SHIPPING,
+    AVIATION,
+    AUTOMOTIVE_SERVICES,
+
+    // Hospitality & Tourism
+    HOSPITALITY,
+    TOURISM,
+    HOTELS,
+    RESTAURANTS,
+    TRAVEL_SERVICES,
+
+    // Energy & Environment
+    ENERGY,
+    RENEWABLE_ENERGY,
+    OIL_AND_GAS,
+    UTILITIES,
+    ENVIRONMENTAL_SERVICES,
+    WASTE_MANAGEMENT,
+
+    // Professional Services
+    CONSULTING,
+    LEGAL_SERVICES,
+    HUMAN_RESOURCES,
+    RECRUITMENT,
+    MANAGEMENT_CONSULTING,
+    BUSINESS_SERVICES,
+
+    // Government & Public Sector
+    GOVERNMENT,
+    PUBLIC_ADMINISTRATION,
+    DEFENSE,
+    NON_PROFIT,
+    INTERNATIONAL_DEVELOPMENT,
+
+    // Agriculture
+    AGRICULTURE,
+    FARMING,
+    FORESTRY,
+    FISHERIES,
+    AGRIBUSINESS,
+
+    // Other industries
+    MINING,
+    SPORTS,
+    FITNESS,
+    BEAUTY_AND_WELLNESS,
+    SECURITY_SERVICES,
+    SOCIAL_SERVICES,
+    OTHER
+}
