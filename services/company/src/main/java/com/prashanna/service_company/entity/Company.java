@@ -5,16 +5,17 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.print.DocFlavor.STRING;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
 
 import com.prashanna.service_company.dto.CompanyType;
 import com.prashanna.service_company.dto.IndustryType;
@@ -23,6 +24,11 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
+@Table(name = "companies", indexes = {
+        @Index(name = "idx_company_owner_id", columnList = "owner_id"),
+        @Index(name = "idx_company_industry_created", columnList = "industry_type, created_at"),
+        @Index(name = "idx_company_created_with_id", columnList = "created_at , id")
+})
 public class Company {
 
     @Id
@@ -46,7 +52,7 @@ public class Company {
     @Column(nullable = false)
     private String website;
     @Column(nullable = false)
-    private LocalDate foundedYear;
+    private Integer foundedYear;
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private CompanySize CompanySize;
