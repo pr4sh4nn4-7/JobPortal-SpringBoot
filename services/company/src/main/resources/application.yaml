@@ -1,4 +1,3 @@
-# spring.application.name=company
 spring:
   application:
     name: company
@@ -25,6 +24,12 @@ jwt:
   secret:
     verify-url: ${JWT_URL:http://localhost:8081/.well-known/jwks.json}
     issuer: ${JWT_ISSUER:user}
+
+app:
+  security:
+    roles-claim: role
+    public-paths:
+      - /api/v1/company/user/**
 
 logging:
   level:
