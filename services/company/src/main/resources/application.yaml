@@ -3,8 +3,20 @@ spring:
   application:
     name: company
 
-  profiles:
-    active: ${SPRING_PROFILE:dev}
+  datasource:
+    url: jdbc:postgresql://localhost:5432/jobportal
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:password}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  # profiles:
+  #   active: ${SPRING_PROFILE:dev}
 
 server:
   port: 8082

@@ -1,6 +1,5 @@
 package com.prashanna.service_company.entity;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -10,7 +9,6 @@ import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -19,9 +17,15 @@ import jakarta.persistence.Table;
 
 import com.prashanna.service_company.dto.CompanyType;
 import com.prashanna.service_company.dto.IndustryType;
+import com.prashanna.service_company.dto.CompanySize;
+
+import com.prashanna.service_company.dto.CompanyStatus;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+
+import lombok.Getter;
+import lombok.Setter;
 
 @Entity
 @Table(name = "companies", indexes = {
@@ -29,6 +33,8 @@ import org.hibernate.annotations.UpdateTimestamp;
         @Index(name = "idx_company_industry_created", columnList = "industry_type, created_at"),
         @Index(name = "idx_company_created_with_id", columnList = "created_at , id")
 })
+@Getter
+@Setter
 public class Company {
 
     @Id
@@ -55,7 +61,7 @@ public class Company {
     private Integer foundedYear;
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
-    private CompanySize CompanySize;
+    private CompanySize companySize;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)

@@ -35,7 +35,8 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) {
         http
                 .authorizeHttpRequests(req -> {
-                    req.requestMatchers("/api/v1/company/**")
+                    req.requestMatchers("/api/v1/company/**", "/error").permitAll()
+                            .anyRequest()
                             .authenticated();
                 }).csrf(csrf -> csrf.disable())
                 .formLogin(form -> form.disable())
@@ -43,12 +44,12 @@ public class SecurityConfig {
                 .exceptionHandling(ex -> {
                     ex.accessDeniedHandler(restAccessDeniedHandler);
                     ex.authenticationEntryPoint(restAtuthenticationEntryHandler);
-                })
-                .oauth2ResourceServer(
-
-                        oauth -> {
-                            oauth.jwt(jwt -> Customizer.withDefaults());
-                        })
+                });
+        // .oauth2ResourceServer(
+        //
+        // oauth -> {
+        // o;
+        // })
 
         ;
 
