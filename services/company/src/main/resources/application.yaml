@@ -5,7 +5,7 @@ spring:
 
   datasource:
     url: jdbc:postgresql://localhost:5432/jobportal
-    username: ${DB_USERNAME:postgres}
+    username: ${DB_USERNAME:jobportal_app}
     password: ${DB_PASSWORD:password}
 
   jpa:

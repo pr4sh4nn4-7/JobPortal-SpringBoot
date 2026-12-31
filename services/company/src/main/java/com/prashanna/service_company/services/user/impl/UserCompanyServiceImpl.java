@@ -30,12 +30,18 @@ public class UserCompanyServiceImpl implements UserCompanyService {
             throw new IllegalArgumentException("Size must be between 1 and 100");
         }
 
+        List<Company> companies;
         Pageable pageable = PageRequest.of(0, size + 1);
+        if (cursorReq.getCreatedAt() == null || cursorReq.getId() == null) {
+            companies = companyRepo.findFirstPage(pageable);
 
-        List<Company> companies = companyRepo.findByNextPage(
-                cursorReq.getId(),
-                cursorReq.getCreatedAt(),
-                pageable);
+        } else {
+
+            companies = companyRepo.findByNextPage(
+                    cursorReq.getId(),
+                    cursorReq.getCreatedAt(),
+                    pageable);
+        }
 
         boolean hasNext = companies.size() > size;
 
@@ -61,6 +67,7 @@ public class UserCompanyServiceImpl implements UserCompanyService {
 
         return new PaginationResponse(
                 content, nextCursor, size, hasNext);
+
     }
 
 }

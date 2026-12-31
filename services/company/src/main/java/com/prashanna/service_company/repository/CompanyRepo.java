@@ -17,6 +17,12 @@ public interface CompanyRepo extends JpaRepository<Company, String> {
     Optional<Company> findByIdAndCompanyStatus(String id, CompanyStatus status);
 
     @Query("""
+            SELECT c FROM Company c
+            ORDER BY c.createdAt DESC, c.id DESC
+            """)
+    List<Company> findFirstPage(Pageable pageable);
+
+    @Query("""
                 SELECT c FROM Company c
                 WHERE (
                     :createdAt IS NULL

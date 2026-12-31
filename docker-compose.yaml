@@ -58,6 +58,8 @@ services:
   postgres:
     <<: *defaults
     image: postgres:18
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: jobportal
@@ -81,10 +83,11 @@ services:
           "jobportal",
         ]
       interval: 10s
+
       timeout: 5s
       retries: 10
       start_period: 20s
-    networks: [backend]
+    networks: [backend, db_access]
     cap_drop: [ALL]
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
     mem_limit: 512m
@@ -124,6 +127,7 @@ networks:
   frontend:
   backend:
     internal: true
+  db_access: # only for development purrpose i am exposing port
 
 volumes:
   postgres_data:
