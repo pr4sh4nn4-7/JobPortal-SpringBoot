@@ -45,6 +45,7 @@ public class CustomSecurityConfig {
                     serviceRules.orderedStream().forEach(rules -> rules.apply(auth));
                     auth.anyRequest().authenticated();
                 })
+
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt
                                 .decoder(jwtDecoder)

@@ -2,11 +2,15 @@ package com.prashanna.service_company.services.user.impl;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.function.Function;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 import com.prashanna.service_company.dto.request.CursorRequest;
 import com.prashanna.service_company.dto.response.CompanyResponse;
 import com.prashanna.service_company.dto.response.PaginationResponse;
 import com.prashanna.service_company.entity.Company;
+import com.prashanna.service_company.exception.CompanyNotFound;
 import com.prashanna.service_company.repository.CompanyRepo;
 import com.prashanna.service_company.services.user.UserCompanyService;
 
@@ -68,6 +72,21 @@ public class UserCompanyServiceImpl implements UserCompanyService {
         return new PaginationResponse(
                 content, nextCursor, size, hasNext);
 
+    }
+
+    @Override
+    public List<CompanyResponse> getMyCompany(String ownerId) {
+
+        return companyRepo.findAllByOwnerId(ownerId)
+                .stream()
+                .map(CompanyResponse::from)
+                .toList();
+    }
+
+    @Override
+    public CompanyResponse getCompanyById(String id) {
+        return companyRepo.findById(id).map(CompanyResponse::from)
+                .orElseThrow(() -> new CompanyNotFound("company not found"));
     }
 
 }

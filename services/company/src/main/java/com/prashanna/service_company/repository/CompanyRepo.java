@@ -36,4 +36,6 @@ public interface CompanyRepo extends JpaRepository<Company, String> {
             @Param("createdAt") LocalDateTime createdAt,
             Pageable pageable);
 
+    List<Company> findAllByOwnerId(String ownerId);
+
 }

@@ -28,8 +28,8 @@ jwt:
 app:
   security:
     roles-claim: role
-    public-paths:
-      - /api/v1/company/user/**
+    # public-paths:
+    # - /api/v1/company/all removed because custom security rules covers it
 
 logging:
   level:
