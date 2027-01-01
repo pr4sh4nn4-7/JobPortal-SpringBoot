@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -47,9 +48,7 @@ public class CustomSecurityConfig {
                 })
 
                 .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(jwt -> jwt
-                                .decoder(jwtDecoder)
-                                .jwtAuthenticationConverter(jwtConverter(properties))))
+                        .jwt(Customizer.withDefaults()))
                 .exceptionHandling(ex -> {
                     ex.accessDeniedHandler(restAccessDeniedHandler);
                     ex.authenticationEntryPoint(atuthenticationEntryHandler);
@@ -68,9 +67,12 @@ public class CustomSecurityConfig {
         return decoder;
     }
 
-    private JwtAuthenticationConverter jwtConverter(SecurityProperties properties) {
+    @Bean
+    JwtAuthenticationConverter jwtConverter(SecurityProperties properties) {
         JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
         roles.setAuthoritiesClaimName(properties.rolesClaim());
+
+        roles.setAuthorityPrefix("");
 
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(roles);

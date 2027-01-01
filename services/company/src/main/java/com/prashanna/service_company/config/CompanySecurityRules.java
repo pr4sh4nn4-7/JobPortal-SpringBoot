@@ -11,7 +11,8 @@ public class CompanySecurityRules {
     @Bean
     public ServiceSecurityRules companyRules() {
         return auth -> auth
-                .requestMatchers("/api/v1/company/my").authenticated()
-                .requestMatchers("/api/v1/company/*").permitAll();
+                .requestMatchers("/api/v1/company/user/my", "/api/v1/company/user/create")
+                .hasAnyRole("EMPLOYE", "ADMIN")
+                .requestMatchers("/api/v1/company/user/*").permitAll();
     }
 }

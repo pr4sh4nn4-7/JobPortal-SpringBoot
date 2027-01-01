@@ -1,6 +1,6 @@
 package com.prashanna.commonLib.dto.response;
 
-import java.util.Map;
+import java.util.List;
 
 import lombok.Data;
 
@@ -9,7 +9,7 @@ public class ErrorResponse {
     private String error;
     private int status;
     private String message;
-    private Map<String, Object> fieldError;
+    private List<FieldValidationError> fieldError;
     private String path;
 
 }

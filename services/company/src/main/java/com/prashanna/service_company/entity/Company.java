@@ -24,7 +24,10 @@ import com.prashanna.service_company.dto.CompanyStatus;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
@@ -35,6 +38,9 @@ import lombok.Setter;
 })
 @Getter
 @Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class Company {
 
     @Id
@@ -47,8 +53,10 @@ public class Company {
     @Column(nullable = false, unique = true)
     private String slug;
 
+    @Column(length = 255)
     private String tagline;
 
+    @Column(columnDefinition = "TEXT")
     private String description;
 
     private String logoUrl;
@@ -67,20 +75,23 @@ public class Company {
     @Enumerated(EnumType.STRING)
     private CompanyType companyType;
 
+    @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private IndustryType industryType;
 
-    private CompanyStatus CompanyStatus;
+    @Column(nullable = false)
+    private CompanyStatus companyStatus;
 
     @Column(unique = true, nullable = false)
     private String registrationNumber;
 
+    @Column(nullable = false)
     private String ownerId;
 
     @ElementCollection
     private List<SocialLink> socialLinks = new ArrayList<>();
 
-    private Boolean active = true;
+    private Boolean active;
     @CreationTimestamp
     private LocalDateTime createdAt;
     @UpdateTimestamp

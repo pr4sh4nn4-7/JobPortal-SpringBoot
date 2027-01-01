@@ -1,11 +1,8 @@
 package com.prashanna.jobportal.user.service.impl;
 
 import java.time.LocalDateTime;
-import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
-import com.google.i18n.phonenumbers.PhoneNumberUtil;
 import com.prashanna.commonLib.domain.UserStatus;
 import com.prashanna.commonLib.dto.response.UserIdResponse;
 import com.prashanna.commonLib.dto.response.UserResponse;
@@ -19,7 +16,6 @@ import com.prashanna.jobportal.user.service.UserService;
 import com.prashanna.jobportal.user.service.mapper.UserMap;
 import com.prashanna.jobportal.user.utils.PhoneNumberValidation;
 
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

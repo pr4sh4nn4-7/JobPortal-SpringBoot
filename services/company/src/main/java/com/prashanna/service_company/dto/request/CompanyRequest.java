@@ -6,6 +6,7 @@ import java.util.List;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
 import lombok.AllArgsConstructor;
@@ -25,13 +26,13 @@ public class CompanyRequest {
     @NotBlank(message = "company name is required")
     private String name;
 
-    private String slug;
-
     private String tagline;
 
     private String description;
 
     private String logoUrl;
+
+    private String slug;
 
     private String coverImageUrl;
 
@@ -40,19 +41,20 @@ public class CompanyRequest {
 
     @Min(value = 1800, message = "Founded year must be at least 1800")
     @Max(value = 2026, message = "Founded year cannot be in the future")
+    @NotNull(message = "Founded year is required")
     private Integer foundedYear;
 
-    private CompanySize CompanySize;
+    @NotNull(message = "Company size is required")
 
+    private CompanySize companySize;
+
+    @NotNull(message = "Company type is required")
     private CompanyType companyType;
-
+    @NotNull(message = "Industry type is required")
     private IndustryType industryType;
 
-    private CompanyStatus CompanyStatus;
-
-    // private String registrationNumber;
-
-    // private String ownerId;
+    @NotBlank(message = "Registration number is required")
+    private String registrationNumber;
 
     private List<SocialLinkResponse> socialLinks;
 

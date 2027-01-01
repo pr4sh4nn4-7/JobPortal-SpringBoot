@@ -2,17 +2,24 @@ package com.prashanna.service_company.services.user.impl;
 
 import java.time.LocalDateTime;
 import java.util.List;
-import java.util.function.Function;
-import java.util.stream.Collector;
-import java.util.stream.Collectors;
 
+import jakarta.transaction.Transactional;
+
+import com.prashanna.service_company.dto.CompanySize;
+import com.prashanna.service_company.dto.CompanyStatus;
+import com.prashanna.service_company.dto.CompanyType;
+import com.prashanna.service_company.dto.IndustryType;
+import com.prashanna.service_company.dto.request.CompanyRequest;
 import com.prashanna.service_company.dto.request.CursorRequest;
+import com.prashanna.service_company.dto.response.CompanyMetaResponse;
 import com.prashanna.service_company.dto.response.CompanyResponse;
 import com.prashanna.service_company.dto.response.PaginationResponse;
 import com.prashanna.service_company.entity.Company;
+import com.prashanna.service_company.exception.AccessDeniedException;
 import com.prashanna.service_company.exception.CompanyNotFound;
 import com.prashanna.service_company.repository.CompanyRepo;
 import com.prashanna.service_company.services.user.UserCompanyService;
+import com.prashanna.service_company.utils.CompanyCreationUtils;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -24,6 +31,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UserCompanyServiceImpl implements UserCompanyService {
     private final CompanyRepo companyRepo;
+    private final CompanyCreationUtils companyCreationUtils;
 
     @Override
     public PaginationResponse getAllCompanies(CursorRequest cursorReq) {
@@ -71,7 +79,6 @@ public class UserCompanyServiceImpl implements UserCompanyService {
 
         return new PaginationResponse(
                 content, nextCursor, size, hasNext);
-
     }
 
     @Override
@@ -88,5 +95,77 @@ public class UserCompanyServiceImpl implements UserCompanyService {
         return companyRepo.findById(id).map(CompanyResponse::from)
                 .orElseThrow(() -> new CompanyNotFound("company not found"));
     }
+
+    @Override
+    @Transactional
+    public CompanyResponse createCompany(String ownerId, CompanyRequest req) {
+
+        String slug = companyCreationUtils.generateUniqueSlug(req.getName());
+        if (companyRepo.existsByRegistrationNumberIgnoreCase(req.getRegistrationNumber().trim()) ||
+                companyRepo.existsByName(req.getName().trim()) ||
+                companyRepo.existsByWebsite(req.getWebsite().trim()) ||
+                companyRepo.existsBySlug(req.getSlug() != null ? req.getSlug().trim()
+                        : companyCreationUtils.generateUniqueSlug(req.getName().trim()))) {
+            throw new IllegalArgumentException("Company with the same registration number already exists");
+
+        }
+
+        if (req.getSlug() != null) {
+            slug = req.getSlug().trim();
+        }
+
+        Company company = Company.builder()
+                .name(req.getName())
+                .slug(slug)
+                .tagline(req.getTagline())
+                .description(req.getDescription())
+                .logoUrl(req.getLogoUrl())
+                .coverImageUrl(req.getCoverImageUrl())
+                .companyStatus(CompanyStatus.ACTIVE)
+                .companySize(req.getCompanySize())
+                .companyType(req.getCompanyType())
+                .website(req.getWebsite())
+                .registrationNumber(req.getRegistrationNumber())
+                .industryType(req.getIndustryType())
+                .foundedYear(req.getFoundedYear())
+                .ownerId(ownerId)
+                .active(true)
+                .build();
+        Company savedCompany = companyRepo.save(company);
+        CompanyResponse res = CompanyResponse.from(savedCompany);
+        return res;
+
+    }
+
+    @Override
+    public CompanyMetaResponse getCompanyMetaRespone() {
+        CompanyMetaResponse response = CompanyMetaResponse.builder()
+                .companyStatus(CompanyStatus.values())
+                .companyTypes(CompanyType.values())
+                .companySizes(CompanySize.values())
+                .industryTypes(IndustryType.values())
+                .build();
+        return response;
+
+    }
+
+    @Override
+    @Transactional
+    public void deleteCompany(String ownerId, String companyId) {
+        int deleteCount = companyRepo.deleteByIdAndOwnerId(companyId, ownerId);
+        if (deleteCount == 0) {
+            throw new AccessDeniedException("You are not authorized to delete this company or it does not exist");
+        }
+
+    }
+
+    // @Override
+    // public List<CompanyResponse> getCompanyByfilter(CompanyType companyType,
+    // IndustryType industryType,
+    // CompanySize companySize,
+    // CompanyStatus companyStatus) {
+    //
+    // return null;
+    // }
 
 }
